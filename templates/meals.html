@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header flex justify-between items-center">
+  <div>
+    <div class="page-title">Meal Plan</div>
+    <div class="page-subtitle">Week of {{ week }} — real recipes only</div>
+  </div>
+  <div class="flex gap-8">
+    <a href="/recipes" class="btn btn-secondary btn-sm">Recipe Library</a>
+    <button class="btn btn-primary"
+            hx-post="/meals/generate"
+            hx-target="#meal-content"
+            hx-swap="innerHTML">
+      {% if plan %}Regenerate{% else %}Generate Meal Plan{% endif %}
+    </button>
+  </div>
+</div>
+
+<div id="meal-content">
+  {% if plan %}
+    {% include "_meal_plan.html" %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-title">No meal plan yet</div>
+    <div class="empty-state-desc">
+      Make sure you have recipes scraped first, then click "Generate Meal Plan".
+    </div>
+    <a href="/swiper" class="btn btn-secondary mt-8">Swipe Ingredients First</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

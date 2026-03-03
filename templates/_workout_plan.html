@@ -1,0 +1,95 @@
+{% set IMG_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/" %}
+{% set days = plan.plan %}
+<div class="workout-tabs">
+  {% for day in days %}
+  <button class="workout-tab {% if loop.first %}active{% endif %}"
+          onclick="showDay(this, 'day-{{ loop.index0 }}')">
+    {{ day.day[:3] }}
+  </button>
+  {% endfor %}
+</div>
+
+{% for day in days %}
+<div class="workout-day {% if loop.first %}active{% endif %}" id="day-{{ loop.index0 }}">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <div style="font-size: 16px; font-weight: 700;">{{ day.day }}</div>
+      <div class="text-sm text-dim">{{ day.focus }}</div>
+    </div>
+    {% if plan.intensity %}
+    <span class="badge {% if plan.intensity == 'intense' %}badge-green{% elif plan.intensity == 'light' %}badge-yellow{% else %}badge-accent{% endif %}">
+      {{ plan.intensity }}
+    </span>
+    {% endif %}
+  </div>
+
+  {% if day.warmup %}
+  <div class="text-sm text-dim mb-8" style="font-style: italic;">Warm-up: {{ day.warmup }}</div>
+  {% endif %}
+
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    {% for ex in day.exercises %}
+    <div class="exercise-card" onclick="this.classList.toggle('expanded')">
+      <div class="flex items-center gap-12">
+        {% if ex.exercise_id %}
+        <img class="exercise-thumb"
+             src="{{ IMG_BASE }}{{ ex.exercise_id }}/0.jpg"
+             alt="{{ ex.name }}" loading="lazy">
+        {% endif %}
+        <div style="flex: 1; min-width: 0;">
+          <div class="flex justify-between items-center">
+            <div class="exercise-name" style="margin-bottom: 0;">{{ ex.name }}</div>
+            <div class="text-sm" style="white-space: nowrap;">
+              {{ ex.sets }} &times; {{ ex.reps }}
+              <span class="text-dim">&middot; {{ ex.rest_sec }}s rest</span>
+            </div>
+          </div>
+          {% if ex.modification %}
+          <div class="text-xs mt-4" style="color: var(--yellow);">
+            Modification: {{ ex.modification }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if day.cooldown %}
+  <div class="text-sm text-dim mt-8" style="font-style: italic;">Cooldown: {{ day.cooldown }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+<style>
+.workout-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.workout-tab {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius);
+  transition: all 0.15s;
+}
+.workout-tab:hover { color: var(--text); background: var(--surface2); }
+.workout-tab.active { color: var(--accent); background: var(--accent-bg); }
+.workout-day { display: none; }
+.workout-day.active { display: block; }
+</style>
+
+<script>
+function showDay(btn, dayId) {
+  document.querySelectorAll('.workout-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.workout-day').forEach(d => d.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(dayId).classList.add('active');
+}
+</script>

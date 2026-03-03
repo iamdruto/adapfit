@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Progress</div>
+  <div class="page-subtitle">Track your weight and workout completion</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 300px; gap: 16px;">
+  <div>
+    <div class="card">
+      <div class="card-title">Weight Over Time</div>
+      <canvas id="weight-chart" height="200"></canvas>
+      {% if not weight_history %}
+      <div class="text-sm text-dim mt-8">Log your first weight entry below.</div>
+      {% endif %}
+    </div>
+
+    {% if weight_history %}
+    <div class="card mt-16" style="display: flex; gap: 24px;">
+      <div>
+        <div class="text-xs text-dim">Starting</div>
+        <div style="font-weight: 700;">{{ weight_history[-1].weight_kg }} kg</div>
+      </div>
+      <div>
+        <div class="text-xs text-dim">Current</div>
+        <div style="font-weight: 700;">{{ weight_history[0].weight_kg }} kg</div>
+      </div>
+      <div>
+        <div class="text-xs text-dim">Change</div>
+        <div style="font-weight: 700; color: {% if weight_history[0].weight_kg < weight_history[-1].weight_kg %}var(--green){% else %}var(--red){% endif %};">
+          {{ "%.1f"|format(weight_history[0].weight_kg - weight_history[-1].weight_kg) }} kg
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">Log Weight</div>
+      <form id="weight-form" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Weight (kg)</label>
+          <input type="number" name="weight_kg" step="0.1" placeholder="75.0" required
+                 value="{{ profile.weight_kg if profile else '' }}">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Date</label>
+          <input type="date" name="date" value="{{ today }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Log Weight</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const history = {{ weight_history_json|safe }};
+if (history.length > 0) {
+  const labels = history.map(h => h.date).reverse();
+  const data = history.map(h => h.weight_kg).reverse();
+  new Chart(document.getElementById('weight-chart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Weight (kg)',
+        data: data,
+        borderColor: '#1ED7A0',
+        backgroundColor: 'rgba(30, 215, 160, 0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#1ED7A0',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#6E6E73', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#6E6E73', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      }
+    }
+  });
+}
+
+document.getElementById('weight-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const resp = await fetch('/progress/weight', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      weight_kg: parseFloat(form.weight_kg.value),
+      date: form.date.value,
+    }),
+  });
+  if (resp.ok) window.location.reload();
+});
+</script>
+{% endblock %}

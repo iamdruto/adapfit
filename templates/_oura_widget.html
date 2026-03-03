@@ -1,0 +1,42 @@
+{% if oura_configured and oura.readiness_score %}
+<div class="card">
+  <div class="card-title">Today's Readiness</div>
+  <div style="display: flex; align-items: baseline; gap: 8px; margin: 8px 0;">
+    <span style="font-size: 36px; font-weight: 800;
+      color: {% if oura.readiness_score >= 75 %}var(--green){% elif oura.readiness_score >= 60 %}var(--yellow){% else %}var(--red){% endif %};">
+      {{ oura.readiness_score }}
+    </span>
+    <span class="text-dim text-sm">/ 100</span>
+  </div>
+  <div style="display: flex; gap: 16px;">
+    {% if oura.sleep_score %}
+    <div>
+      <div class="text-xs text-dim">Sleep</div>
+      <div style="font-weight: 600;">{{ oura.sleep_score }}</div>
+    </div>
+    {% endif %}
+    {% if oura.activity_score %}
+    <div>
+      <div class="text-xs text-dim">Activity</div>
+      <div style="font-weight: 600;">{{ oura.activity_score }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% elif oura_configured %}
+<div class="card">
+  <div class="card-title">Oura Ring</div>
+  <div class="text-sm text-dim">No data for today yet</div>
+</div>
+{% elif oura_client_configured %}
+<div class="card">
+  <div class="card-title">Oura Ring</div>
+  <div class="text-sm text-dim" style="margin-bottom: 8px;">Connect your Oura Ring to adjust workout intensity based on readiness.</div>
+  <a href="/oura/connect" class="btn btn-primary btn-sm">Connect Oura Ring</a>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-title">Oura Ring</div>
+  <div class="text-sm text-dim">Set OURA_CLIENT_ID in .env.local to enable</div>
+</div>
+{% endif %}

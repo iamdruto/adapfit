@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Dashboard</div>
+  <div class="page-subtitle">Week of {{ week }} &middot; {{ today_name }}</div>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-main">
+    <!-- Today's Workout -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-8">
+        <div class="card-title">Today's Workout</div>
+        {% if workout_plan %}
+        <a href="/workout" class="text-xs" style="color: var(--accent);">View full plan</a>
+        {% endif %}
+      </div>
+      {% if workout_plan %}
+        {% set today_plan = None %}
+        {% for day in workout_plan.plan %}
+          {% if day.day[:3] == today_name[:3] %}
+            {% set today_plan = day %}
+          {% endif %}
+        {% endfor %}
+        {% if today_plan %}
+        <div class="text-sm text-dim mb-8">{{ today_plan.focus }}</div>
+        {% for ex in today_plan.exercises %}
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border);">
+          <span class="text-sm">{{ ex.name }}</span>
+          <span class="text-xs text-dim">{{ ex.sets }}&times;{{ ex.reps }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-sm text-dim">Rest day today.</div>
+        {% endif %}
+      {% else %}
+      <div class="text-sm text-dim">No workout plan yet.</div>
+      <a href="/workout" class="btn btn-primary btn-sm mt-8">Generate Plan</a>
+      {% endif %}
+    </div>
+
+    <!-- Today's Meals -->
+    {% if profile and profile.meal_mode %}
+    <div class="card">
+      <div class="flex justify-between items-center mb-8">
+        <div class="card-title">Today's Meals</div>
+        {% if meal_plan %}
+        <a href="/meals" class="text-xs" style="color: var(--accent);">View full plan</a>
+        {% endif %}
+      </div>
+      {% if meal_plan %}
+        {% set today_meals = None %}
+        {% for day in meal_plan.plan %}
+          {% if day.day[:3] == today_name[:3] %}
+            {% set today_meals = day %}
+          {% endif %}
+        {% endfor %}
+        {% if today_meals %}
+        {% for meal in today_meals.meals %}
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border);">
+          <span class="text-sm">{{ meal.title }}</span>
+          <span class="badge">{{ meal.meal_type }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-sm text-dim">No meals for today.</div>
+        {% endif %}
+      {% else %}
+      <div class="text-sm text-dim">No meal plan yet.</div>
+      <a href="/swiper" class="btn btn-primary btn-sm mt-8">Start Food Swiper</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="dash-side">
+    <!-- Oura Widget -->
+    <div hx-get="/oura/widget" hx-trigger="load" hx-swap="innerHTML">
+      <div class="card">
+        <div class="card-title">Oura Ring</div>
+        <div class="text-sm text-dim">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="card">
+      <div class="card-title">Quick Stats</div>
+      {% if weight_history %}
+      <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+        <span class="text-sm text-dim">Current Weight</span>
+        <span class="text-sm" style="font-weight: 600;">{{ weight_history[0].weight_kg }} kg</span>
+      </div>
+      {% endif %}
+      {% if profile and profile.calorie_target %}
+      <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+        <span class="text-sm text-dim">Daily Target</span>
+        <span class="text-sm" style="font-weight: 600;">{{ profile.calorie_target }} kcal</span>
+      </div>
+      {% endif %}
+      <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+        <span class="text-sm text-dim">Foods Swiped</span>
+        <span class="text-sm" style="font-weight: 600;">{{ pref_stats.total }} / 162</span>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+      <div class="card-title">Quick Actions</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
+        <a href="/workout" class="btn btn-secondary btn-sm">Workout Plan</a>
+        <a href="/swiper" class="btn btn-secondary btn-sm">Food Swiper</a>
+        <a href="/progress" class="btn btn-secondary btn-sm">Log Weight</a>
+        <a href="/exercises" class="btn btn-secondary btn-sm">Exercise Library</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

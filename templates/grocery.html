@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header flex justify-between items-center">
+  <div>
+    <div class="page-title">Grocery List</div>
+    <div class="page-subtitle">King Kullen — week of {{ week }}</div>
+  </div>
+  <form method="post" action="/grocery/generate">
+    <button type="submit" class="btn btn-primary btn-sm">Regenerate from Meal Plan</button>
+  </form>
+</div>
+
+{% if has_items %}
+{% for section_name, items in sections.items() %}
+<div class="card mb-16">
+  <div class="card-title">{{ section_name }}</div>
+  {% for item in items %}
+  <div class="check-item {% if item.checked %}checked{% endif %}" id="grocery-{{ item.id }}">
+    <input type="checkbox"
+           {% if item.checked %}checked{% endif %}
+           onchange="toggleGrocery({{ item.id }})">
+    <span>{{ item.ingredient }}</span>
+    {% if item.quantity %}
+    <span class="text-xs text-dim">{{ item.quantity }}</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-title">No grocery list yet</div>
+  <div class="empty-state-desc">Generate a meal plan first, then click "Regenerate from Meal Plan".</div>
+  <a href="/meals" class="btn btn-primary mt-8">Go to Meals</a>
+</div>
+{% endif %}
+
+<script>
+async function toggleGrocery(itemId) {
+  const resp = await fetch(`/grocery/toggle/${itemId}`, { method: 'POST' });
+  const data = await resp.json();
+  const el = document.getElementById(`grocery-${itemId}`);
+  if (data.checked) {
+    el.classList.add('checked');
+  } else {
+    el.classList.remove('checked');
+  }
+}
+</script>
+{% endblock %}

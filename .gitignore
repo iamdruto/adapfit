@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+adapfit.db
+.env.local
+*.egg-info/
