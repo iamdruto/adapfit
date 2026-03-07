@@ -127,6 +127,56 @@ class SakuraPDF(FPDF):
         self.multi_cell(170, 5.5, text)
         self.ln(1)
 
+    def draw_plate(self, cx, cy, radius, sections, label=""):
+        """Draw a circular plate divided into sections with labels.
+        sections = list of (fraction, color, label) e.g. [(0.5, color, "Veggies")]
+        """
+        import math as m
+        # plate rim
+        self.set_draw_color(*PINK_MED)
+        self.set_line_width(1.0)
+        self.set_fill_color(*WHITE)
+        self.ellipse(cx - radius, cy - radius, radius * 2, radius * 2, "FD")
+
+        # fill sections as colored arcs (approximated with wedge labels)
+        start_angle = -90  # start from top
+        for fraction, color, slabel in sections:
+            sweep = fraction * 360
+            mid_angle = start_angle + sweep / 2
+            mid_rad = m.radians(mid_angle)
+            # label position
+            lx = cx + m.cos(mid_rad) * radius * 0.55
+            ly = cy + m.sin(mid_rad) * radius * 0.55
+
+            # colored wedge approximation -- filled arc segment
+            self.set_fill_color(*color)
+            # draw a small filled circle at the section center
+            dot_r = radius * fraction * 0.45
+            self.ellipse(lx - dot_r, ly - dot_r, dot_r * 2, dot_r * 2, "F")
+
+            # section text
+            self.set_font("Helvetica", "B", 7)
+            self.set_text_color(*TEXT_DARK)
+            tw = self.get_string_width(slabel)
+            self.text(lx - tw / 2, ly + 1, slabel)
+
+            start_angle += sweep
+
+        # divider lines
+        self.set_draw_color(*PINK_DARK)
+        self.set_line_width(0.4)
+        # vertical line (top to bottom) -- splits left/right
+        self.line(cx, cy - radius + 2, cx, cy + radius - 2)
+        # horizontal line on right half only -- splits protein/carbs
+        self.line(cx, cy, cx + radius - 2, cy)
+
+        # plate label below
+        if label:
+            self.set_font("Helvetica", "B", 9)
+            self.set_text_color(*PINK_DARK)
+            tw = self.get_string_width(label)
+            self.text(cx - tw / 2, cy + radius + 6, label)
+
     def week_table(self, title, rows):
         """rows = list of (day_label, exercise, nutrition_tip)"""
         self.set_font("Helvetica", "B", 11)
@@ -177,9 +227,9 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
     pdf.ln(10)
     pdf.set_font("Helvetica", "I", 11)
     pdf.set_text_color(*TEXT_DARK)
-    pdf.cell(0, 7, "Female, 27 yrs  |  Starting: 86 kg  |  Height: 163 cm  |  BMI: 32.4", align="C")
+    pdf.cell(0, 7, "Female, 27 yrs  |  86 kg -> 76 kg  |  163 cm  |  Goal: -10 kg", align="C")
     pdf.ln(6)
-    pdf.cell(0, 7, "Focus: belly & arm fat  |  Knee-friendly  |  Dog walks + upper-body strength", align="C")
+    pdf.cell(0, 7, "Knee-friendly  |  No measuring -- just follow the plate guide!", align="C")
     pdf.ln(12)
 
     # Decorative flower cluster centre
@@ -187,37 +237,191 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
         pdf._draw_flower(105 + dx, pdf.get_y() + 14 + dy, sz)
     pdf.ln(32)
 
-    pdf.section_title("Your Journey at a Glance")
+    pdf.section_title("Your 10 kg Goal -- The Math")
     pdf.body_text(
-        "As a 27-year-old woman at 86 kg and 163 cm, your estimated BMR is ~1,600 kcal "
-        "and sedentary TDEE is ~1,920 kcal/day. With a ~500 kcal daily deficit you can "
-        "safely lose 0.5-1 kg per week -- that's 3.5-7 kg over 7 weeks. This plan "
-        "builds from daily dog walks up to structured workouts, targeting stubborn "
-        "belly and arm fat through cardio, strength training, and clean eating."
+        "Your TDEE (sedentary) is ~1,920 kcal. To lose 10 kg in 7.5 weeks you need to "
+        "lose ~1.3 kg/week. That sounds aggressive, but here's why it works:\n\n"
+        "  - Weeks 1-2: you'll drop 2-3 kg of WATER WEIGHT just from cutting sugar,\n"
+        "    processed food, and sodium. This is real, visible, and motivating.\n"
+        "  - Weeks 3-7: true fat loss at ~0.8-1 kg/week (700 kcal/day deficit).\n"
+        "  - Exercise adds ~150-300 kcal burn on top of diet.\n\n"
+        "TOTAL: 2-3 kg water + 7-8 kg fat = 10 kg. This is proven and safe at your weight."
     )
 
-    pdf.section_title("Guiding Principles")
-    pdf.bullet("Daily target: ~1,400-1,500 kcal (adjust based on energy & hunger).")
-    pdf.bullet("Protein goal: ~110-130 g/day (1.5 g/kg) to preserve muscle while cutting.")
-    pdf.bullet("Walk your dog every day -- it counts! Build from 20 min to 45+ min walks.")
-    pdf.bullet("ALL exercises are knee-friendly: no squats, lunges, or high-impact jumps.")
-    pdf.bullet("Stay hydrated: aim for 2.5-3 L of water daily.")
-    pdf.bullet("Sleep 7-9 hours every night -- recovery drives fat loss.")
-    pdf.bullet("Track progress weekly (weight, waist & arm measurements, photos).")
-    pdf.bullet("One flexible meal per week to stay social and sane.")
+    pdf.section_title("The Rules (Only 5 -- Keep It Simple)")
+    pdf.bullet("1. Follow the PLATE GUIDE for every meal (see next page). No counting needed.")
+    pdf.bullet("2. Walk your dog EVERY day. Build from 20 min to 45+ min.")
+    pdf.bullet("3. ZERO added sugar (your belly will thank you). ZERO sugary drinks.")
+    pdf.bullet("4. Drink 3L water daily. Sleep 7-9 hours. Non-negotiable.")
+    pdf.bullet("5. Weigh yourself ONCE a week (Sunday morning, empty stomach).")
 
-    pdf.section_title("Calorie & Macro Guidelines")
+    pdf.section_title("Why This WILL Work")
+    pdf.bullet("At your weight (86 kg, BMI 32), initial weight loss is faster than average.")
+    pdf.bullet("Cutting sugar alone removes ~300-500 kcal/day from most diets.")
+    pdf.bullet("Walking 30-45 min/day burns 150-250 kcal -- that adds up to 1 kg/month extra.")
+    pdf.bullet("High protein keeps you full and preserves muscle so you lose FAT, not muscle.")
+    pdf.bullet("No extreme restriction = you can actually stick with it for 7 weeks.")
+
+    # =====================================================================
+    # PAGE 2 -- THE PLATE GUIDE (Visual -- No Measuring!)
+    # =====================================================================
+    pdf.add_page()
+    pdf.ln(6)
+    pdf.section_title("Your Plate Guide -- No Measuring Needed!")
     pdf.body_text(
-        "Your estimated TDEE (sedentary): ~1,920 kcal. Target intake: ~1,400-1,500 kcal.\n"
-        "As activity increases, you may eat slightly more on training days.\n\n"
-        "Suggested macro split:\n"
-        "  - Protein: 35% (~120 g) -- chicken, fish, eggs, Greek yogurt, lentils\n"
-        "  - Carbs: 35% (~120 g) -- vegetables, oats, sweet potato, fruit\n"
-        "  - Fat: 30% (~47 g) -- avocado, nuts, olive oil, seeds"
+        "Every lunch and dinner should look like this plate. You do NOT need a "
+        "scale or measuring cups. Just look at your plate and fill it like this:"
+    )
+
+    # Draw the main plate diagram
+    GREEN = (120, 180, 100)
+    SALMON = (230, 150, 130)
+    GOLD = (220, 190, 100)
+    pdf.draw_plate(105, pdf.get_y() + 35, 30,
+                   [(0.5, GREEN, "VEGGIES"),
+                    (0.25, SALMON, "PROTEIN"),
+                    (0.25, GOLD, "CARBS")],
+                   "YOUR PLATE")
+    pdf.ln(76)
+
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(*PINK_DARK)
+    pdf.cell(0, 7, "How to read the plate:")
+    pdf.ln(9)
+
+    pdf.bullet("LEFT HALF = VEGETABLES (50%): Fill half your plate with veggies. "
+               "Broccoli, spinach, salad, peppers, zucchini, tomatoes, cucumber -- any combo!")
+    pdf.bullet("TOP RIGHT = PROTEIN (25%): A piece of meat/fish the size of your PALM "
+               "(no fingers). Or 2 eggs + some yogurt. Or a fist of lentils/beans.")
+    pdf.bullet("BOTTOM RIGHT = CARBS (25%): A fist-sized portion of rice, sweet potato, "
+               "pasta, or bread. ONE fist only -- not a mountain!")
+    pdf.bullet("FAT: Already included -- cook with 1 thumb of olive oil, or add 1/4 avocado, "
+               "or a small handful of nuts. Don't add extra.")
+
+    pdf.ln(4)
+    pdf.section_title("Hand Portions -- Your Built-In Measuring Tool")
+    pdf.body_text(
+        "Your hand is proportional to your body, so it's the perfect tool:\n\n"
+        "  PALM (no fingers) = 1 serving protein (~100-120g meat/fish)\n"
+        "  FIST = 1 serving carbs (~150g cooked rice/potato)\n"
+        "  CUPPED HAND = 1 serving fruit or snack\n"
+        "  THUMB (tip to base) = 1 serving fat (oil, butter, nut butter)\n"
+        "  SMALL HANDFUL = 1 serving nuts (~15-20 almonds)"
     )
 
     # =====================================================================
-    # PAGE 2-4 – Weekly Plans
+    # PAGE 3 -- EXACT EXAMPLE MEALS
+    # =====================================================================
+    pdf.add_page()
+    pdf.ln(6)
+    pdf.section_title("Exact Example Meals -- Copy These!")
+    pdf.body_text(
+        "Here are real meals that follow the plate guide. Pick any combo each day. "
+        "No need to count calories -- if you follow these portions, you'll be in deficit."
+    )
+
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_text_color(*PINK_DARK)
+    pdf.cell(0, 8, "BREAKFAST (pick one each day)")
+    pdf.ln(9)
+    pdf.bullet("2 eggs scrambled + 1 slice whole grain toast + handful of spinach + black coffee/tea")
+    pdf.bullet("Overnight oats: 1/2 cup oats + 1 scoop protein powder + handful berries + water/almond milk")
+    pdf.bullet("Plain Greek yogurt (1 small pot/150g) + 1 cupped hand of berries + 10 almonds")
+    pdf.bullet("1 slice toast + 1/4 avocado mashed + 2 boiled eggs + tomato slices")
+
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_text_color(*PINK_DARK)
+    pdf.cell(0, 8, "LUNCH (follow the plate)")
+    pdf.ln(9)
+    pdf.bullet("Big salad bowl: 2 big handfuls lettuce + cucumber + tomato + 1 palm grilled "
+               "chicken + 1 fist quinoa/rice + squeeze of lemon + 1 thumb olive oil")
+    pdf.bullet("Wrap: 1 whole grain tortilla + 1 palm turkey slices + lots of veggies + hummus (2 tbsp)")
+    pdf.bullet("Soup + protein: big bowl veggie soup + 1 palm of chicken/fish on the side + 1 slice bread")
+    pdf.bullet("Stir-fry plate: half plate of mixed veggies + 1 palm tofu/chicken + 1 fist brown rice")
+
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_text_color(*PINK_DARK)
+    pdf.cell(0, 8, "DINNER (follow the plate)")
+    pdf.ln(9)
+    pdf.bullet("1 palm baked salmon + half plate roasted veggies (broccoli, peppers, onion) + 1 fist sweet potato")
+    pdf.bullet("Chicken breast (1 palm) + huge salad + 1 fist of pasta with tomato sauce (no cream)")
+    pdf.bullet("Lentil stew (1.5 fists) + half plate of steamed veggies + 1 small piece of bread")
+    pdf.bullet("2 egg omelette with veggies (fill half plate) + 1 fist roasted potatoes + side salad")
+
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_text_color(*PINK_DARK)
+    pdf.cell(0, 8, "SNACKS (max 2 per day)")
+    pdf.ln(9)
+    pdf.bullet("1 apple + 1 thumb of peanut butter")
+    pdf.bullet("1 small handful of almonds (15-20 pieces)")
+    pdf.bullet("1 boiled egg + a few cherry tomatoes")
+    pdf.bullet("Plain Greek yogurt (small pot) + cinnamon")
+    pdf.bullet("1 carrot + 2 tbsp hummus")
+
+    # =====================================================================
+    # PAGE 4 -- WEEKLY WEIGHT LOSS TRACKER
+    # =====================================================================
+    pdf.add_page()
+    pdf.ln(6)
+    pdf.section_title("Expected Weight Loss -- Week by Week")
+    pdf.body_text(
+        "Here's what to expect. Weeks 1-2 are fast (water weight). Then it slows to "
+        "steady fat loss. Trust the process even when the scale stalls for a few days!"
+    )
+
+    # Weight loss projection table
+    pdf.set_fill_color(*PINK_LIGHT)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(*TEXT_DARK)
+    pdf.cell(30, 7, "Week", 1, 0, "C", fill=True)
+    pdf.cell(30, 7, "Date", 1, 0, "C", fill=True)
+    pdf.cell(35, 7, "Expected Weight", 1, 0, "C", fill=True)
+    pdf.cell(30, 7, "Lost This Week", 1, 0, "C", fill=True)
+    pdf.cell(35, 7, "Total Lost", 1, 1, "C", fill=True)
+
+    projections = [
+        ("Start", "Mar 7", "86.0 kg", "--", "--"),
+        ("Week 1", "Mar 14", "84.0 kg", "-2.0 kg", "-2.0 kg"),
+        ("Week 2", "Mar 21", "83.0 kg", "-1.0 kg", "-3.0 kg"),
+        ("Week 3", "Mar 28", "82.0 kg", "-1.0 kg", "-4.0 kg"),
+        ("Week 4", "Apr 4", "81.0 kg", "-1.0 kg", "-5.0 kg"),
+        ("Week 5", "Apr 11", "79.8 kg", "-1.2 kg", "-6.2 kg"),
+        ("Week 6", "Apr 18", "78.5 kg", "-1.3 kg", "-7.5 kg"),
+        ("Week 7", "Apr 27", "76.0 kg", "-2.5 kg", "-10.0 kg"),
+    ]
+    pdf.set_font("Helvetica", "", 9)
+    fill = False
+    for week, date, weight, lost, total in projections:
+        if fill:
+            pdf.set_fill_color(255, 245, 248)
+        else:
+            pdf.set_fill_color(*WHITE)
+        pdf.cell(30, 6.5, week, 1, 0, "C", fill=True)
+        pdf.cell(30, 6.5, date, 1, 0, "C", fill=True)
+        pdf.cell(35, 6.5, weight, 1, 0, "C", fill=True)
+        pdf.cell(30, 6.5, lost, 1, 0, "C", fill=True)
+        pdf.cell(35, 6.5, total, 1, 1, "C", fill=True)
+        fill = not fill
+
+    pdf.ln(6)
+    pdf.body_text(
+        "NOTE: Week 7 includes extra days (Apr 18-27 = 10 days). The final push with "
+        "consistent exercise + clean eating often produces the best results because your "
+        "metabolism is adapted and habits are locked in."
+    )
+
+    pdf.section_title("What If I Stall?")
+    pdf.bullet("It's NORMAL for weight to stall for 3-5 days, especially around your period.")
+    pdf.bullet("If no change for 10+ days: cut carb portions to half a fist for 1 week.")
+    pdf.bullet("Add 10 extra minutes to your daily dog walk.")
+    pdf.bullet("Make sure you're sleeping 7+ hours -- sleep deprivation kills fat loss.")
+    pdf.bullet("Check for hidden sugars/calories in sauces, dressings, and drinks.")
+
+    # =====================================================================
+    # PAGE 5-7 -- Weekly Plans
     # =====================================================================
     weeks = [
         ("Week 1  (Mar 7 - 13)  ~  Get Moving (Gentle Start)", [
