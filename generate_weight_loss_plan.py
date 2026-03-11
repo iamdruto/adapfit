@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a pink sakura-themed weight loss plan PDF (March 7 – April 27, 2026)."""
+"""Generate a pink sakura-themed weight loss plan PDF (March 12 – April 30, 2026)."""
 
 import math
 import random
@@ -223,7 +223,7 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
     pdf.ln(14)
     pdf.set_font("Helvetica", "", 14)
     pdf.set_text_color(*PINK_MED)
-    pdf.cell(0, 8, "March 7  -  April 27, 2026  (7 weeks)", align="C")
+    pdf.cell(0, 8, "March 12  -  April 30, 2026  (7 weeks)", align="C")
     pdf.ln(10)
     pdf.set_font("Helvetica", "I", 11)
     pdf.set_text_color(*TEXT_DARK)
@@ -239,8 +239,8 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
 
     pdf.section_title("Your 10 kg Goal -- The Math")
     pdf.body_text(
-        "Your TDEE (sedentary) is ~1,920 kcal. To lose 10 kg in 7.5 weeks you need to "
-        "lose ~1.3 kg/week. That sounds aggressive, but here's why it works:\n\n"
+        "Your TDEE (sedentary) is ~1,920 kcal. To lose 10 kg in 7 weeks you need to "
+        "lose ~1.4 kg/week. That sounds aggressive, but here's why it works:\n\n"
         "  - Weeks 1-2: you'll drop 2-3 kg of WATER WEIGHT just from cutting sugar,\n"
         "    processed food, and sodium. This is real, visible, and motivating.\n"
         "  - Weeks 3-7: true fat loss at ~0.8-1 kg/week (700 kcal/day deficit).\n"
@@ -248,12 +248,25 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
         "TOTAL: 2-3 kg water + 7-8 kg fat = 10 kg. This is proven and safe at your weight."
     )
 
+    pdf.section_title("Your Problem Areas -- Here's What Will Change")
+    pdf.bullet("THIGH CHAFING: As you lose fat, your inner thighs shrink first (high blood flow "
+               "area). By week 3-4 you'll notice less rubbing. Tip: wear bike shorts under "
+               "skirts/dresses while you slim down -- no shame, it's practical.")
+    pdf.bullet("DOUBLE CHIN: Facial fat is one of the FIRST places you lose. You'll see a "
+               "sharper jawline as early as week 2-3. Cutting sodium (less bloating) speeds "
+               "this up even more.")
+    pdf.bullet("ARM FAT: This plan has DEDICATED upper body work every week -- arm curls, "
+               "push-ups, tricep dips, shoulder press. You're not just losing fat, you're "
+               "building tone underneath. By week 5-6 your arms will look visibly different.")
+    pdf.bullet("The order your body loses fat: face/chin -> waist/belly -> arms -> thighs. "
+               "You WILL see changes in all these areas within 7 weeks.")
+
     pdf.section_title("The Rules (Only 5 -- Keep It Simple)")
     pdf.bullet("1. Follow the PLATE GUIDE for every meal (see next page). No counting needed.")
     pdf.bullet("2. Walk your dog EVERY day. Build from 20 min to 45+ min.")
     pdf.bullet("3. ZERO added sugar (your belly will thank you). ZERO sugary drinks.")
     pdf.bullet("4. Drink 3L water daily. Sleep 7-9 hours. Non-negotiable.")
-    pdf.bullet("5. Weigh yourself ONCE a week (Sunday morning, empty stomach).")
+    pdf.bullet("5. Weigh yourself ONCE a week (Thursday morning, empty stomach).")
 
     pdf.section_title("Why This WILL Work")
     pdf.bullet("At your weight (86 kg, BMI 32), initial weight loss is faster than average.")
@@ -383,14 +396,14 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
     pdf.cell(35, 7, "Total Lost", 1, 1, "C", fill=True)
 
     projections = [
-        ("Start", "Mar 7", "86.0 kg", "--", "--"),
-        ("Week 1", "Mar 14", "84.0 kg", "-2.0 kg", "-2.0 kg"),
-        ("Week 2", "Mar 21", "83.0 kg", "-1.0 kg", "-3.0 kg"),
-        ("Week 3", "Mar 28", "82.0 kg", "-1.0 kg", "-4.0 kg"),
-        ("Week 4", "Apr 4", "81.0 kg", "-1.0 kg", "-5.0 kg"),
-        ("Week 5", "Apr 11", "79.8 kg", "-1.2 kg", "-6.2 kg"),
-        ("Week 6", "Apr 18", "78.5 kg", "-1.3 kg", "-7.5 kg"),
-        ("Week 7", "Apr 27", "76.0 kg", "-2.5 kg", "-10.0 kg"),
+        ("Start", "Mar 12", "86.0 kg", "--", "--"),
+        ("Week 1", "Mar 19", "83.8 kg", "-2.2 kg", "-2.2 kg"),
+        ("Week 2", "Mar 26", "82.8 kg", "-1.0 kg", "-3.2 kg"),
+        ("Week 3", "Apr 2", "81.8 kg", "-1.0 kg", "-4.2 kg"),
+        ("Week 4", "Apr 9", "80.5 kg", "-1.3 kg", "-5.5 kg"),
+        ("Week 5", "Apr 16", "79.2 kg", "-1.3 kg", "-6.8 kg"),
+        ("Week 6", "Apr 23", "77.8 kg", "-1.4 kg", "-8.2 kg"),
+        ("Week 7", "Apr 30", "76.0 kg", "-1.8 kg", "-10.0 kg"),
     ]
     pdf.set_font("Helvetica", "", 9)
     fill = False
@@ -408,9 +421,8 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
 
     pdf.ln(6)
     pdf.body_text(
-        "NOTE: Week 7 includes extra days (Apr 18-27 = 10 days). The final push with "
-        "consistent exercise + clean eating often produces the best results because your "
-        "metabolism is adapted and habits are locked in."
+        "NOTE: The final weeks often produce the best results because your habits are "
+        "locked in, your metabolism is adapted, and you're stronger. Trust the process!"
     )
 
     pdf.section_title("What If I Stall?")
@@ -424,68 +436,68 @@ def build_pdf(output_path="weight_loss_plan_sakura.pdf"):
     # PAGE 5-7 -- Weekly Plans
     # =====================================================================
     weeks = [
-        ("Week 1  (Mar 7 - 13)  ~  Get Moving (Gentle Start)", [
-            ("Mon", "20-min dog walk (easy pace)", "Meal-prep day; cut sugary drinks"),
-            ("Tue", "Dog walk + seated arm raises 3x10", "High-protein breakfast (eggs)"),
-            ("Wed", "25-min dog walk", "Add veggies to every meal today"),
-            ("Thu", "Rest / seated upper-body stretch", "Batch-cook chicken or lentils"),
-            ("Fri", "Dog walk + wall push-ups 3x10", "Practice portion control"),
-            ("Sat", "30-min long dog walk (explore!)", "Flexible / social meal"),
-            ("Sun", "Light walk + stretch", "Meal-prep; take 'before' photos"),
+        ("Week 1  (Mar 12 - 18)  ~  Day 1 -- No More Excuses", [
+            ("Thu", "20-min dog walk + take BEFORE photos", "Clear kitchen of junk food TODAY"),
+            ("Fri", "25-min dog walk + wall push-ups 3x10", "High-protein breakfast (eggs)"),
+            ("Sat", "30-min dog walk (explore new route!)", "Meal-prep: cook chicken + rice"),
+            ("Sun", "Rest / gentle upper-body stretch", "Practice the plate guide all day"),
+            ("Mon", "25-min brisk dog walk", "Add veggies to every meal"),
+            ("Tue", "Dog walk + seated arm raises 3x10", "Zero sugary drinks from now on"),
+            ("Wed", "30-min brisk dog walk", "Batch-cook lentils; prep snacks"),
         ]),
-        ("Week 2  (Mar 14 - 20)  ~  Build the Habit", [
-            ("Mon", "25-min brisk dog walk", "Swap white rice/bread for whole grain"),
-            ("Tue", "Seated arm workout: curls+press 20min", "Greek yogurt + berries snack"),
-            ("Wed", "30-min brisk dog walk", "Big salad with chicken for lunch"),
-            ("Thu", "Rest / chair yoga (10 min)", "Try a new healthy recipe"),
-            ("Fri", "Dog walk + chair tricep dips 3x10", "No liquid calories this week"),
-            ("Sat", "35-min dog walk (pick up pace!)", "Flexible meal"),
-            ("Sun", "Upper body stretch + foam roll", "Meal-prep; measure waist & arms"),
+        ("Week 2  (Mar 19 - 25)  ~  Build the Habit", [
+            ("Thu", "25-min brisk dog walk", "Swap white rice/bread for whole grain"),
+            ("Fri", "Seated arm workout: curls+press 20m", "Greek yogurt + berries snack"),
+            ("Sat", "35-min dog walk (pick up pace!)", "Big salad with chicken for lunch"),
+            ("Sun", "Rest / chair yoga (10 min)", "Try a new healthy recipe"),
+            ("Mon", "30-min brisk dog walk", "No liquid calories this week"),
+            ("Tue", "Dog walk + chair tricep dips 3x10", "Protein at every meal"),
+            ("Wed", "Upper body stretch + foam roll", "Meal-prep; measure waist & arms"),
         ]),
-        ("Week 3  (Mar 21 - 27)  ~  Turn It Up", [
-            ("Mon", "30-min brisk dog walk", "Increase water to 3 L/day"),
-            ("Tue", "Arms: wall push-ups, curls, dips 25m", "Healthy fats: nuts, avocado"),
-            ("Wed", "Dog walk + seated core (crunches) 20m", "Fiber-rich lunch (lentils/beans)"),
-            ("Thu", "Rest / gentle upper-body mobility", "Prep healthy snack boxes"),
-            ("Fri", "Standing arm circuit + planks 25 min", "No snacking after 8 PM"),
-            ("Sat", "40-min long flat walk with dog", "Flexible meal"),
-            ("Sun", "Recovery dog walk", "Meal-prep; weigh in"),
+        ("Week 3  (Mar 26 - Apr 1)  ~  Turn It Up", [
+            ("Thu", "30-min brisk dog walk", "Increase water to 3 L/day"),
+            ("Fri", "Arms: wall push-ups, curls, dips 25m", "Healthy fats: nuts, avocado"),
+            ("Sat", "40-min long flat walk with dog", "Fiber-rich lunch (lentils/beans)"),
+            ("Sun", "Rest / gentle upper-body mobility", "Prep healthy snack boxes"),
+            ("Mon", "Dog walk + seated core 20m", "No snacking after 8 PM"),
+            ("Tue", "Standing arm circuit + planks 25 min", "Load up on leafy greens"),
+            ("Wed", "Recovery dog walk", "Meal-prep; weigh in -- expect ~4 kg lost!"),
         ]),
-        ("Week 4  (Mar 28 - Apr 3)  ~  Halfway Check-In", [
-            ("Mon", "35-min brisk dog walk", "Review calories -- adjust if stalled"),
-            ("Tue", "Upper body: push-ups, band rows, curls", "Protein smoothie + greens"),
-            ("Wed", "Seated HIIT arms 15m + dog walk 20m", "Eat slowly -- mindful eating"),
-            ("Thu", "Rest / chair yoga (core focus)", "High-fiber dinner"),
-            ("Fri", "Arms & seated core circuit (30 min)", "Hydration check: hit 3 L"),
-            ("Sat", "45-min flat walk with dog", "Celebrate halfway -- flex meal!"),
-            ("Sun", "Light walk + stretch", "Meal-prep; progress photos"),
+        ("Week 4  (Apr 2 - 8)  ~  Halfway Check-In", [
+            ("Thu", "35-min brisk dog walk", "Review progress -- adjust if stalled"),
+            ("Fri", "Upper body: push-ups, band rows, curls", "Protein smoothie + greens"),
+            ("Sat", "45-min flat walk with dog", "Eat slowly -- mindful eating"),
+            ("Sun", "Rest / chair yoga (core focus)", "High-fiber dinner"),
+            ("Mon", "Seated HIIT arms 15m + dog walk 20m", "Hydration check: hit 3 L"),
+            ("Tue", "Arms & seated core circuit (30 min)", "Cut processed food further"),
+            ("Wed", "Light walk + stretch", "Meal-prep; progress photos -- halfway!"),
         ]),
-        ("Week 5  (Apr 4 - 10)  ~  Push Harder", [
-            ("Mon", "35-min power walk with dog", "Try 16:8 intermittent fasting"),
-            ("Tue", "Upper body + seated core (30 min)", "Protein at every meal (130g aim)"),
-            ("Wed", "Seated HIIT 20m + dead bugs & planks", "Load up on leafy greens"),
-            ("Thu", "25-min easy dog walk (recovery)", "Prep grab-and-go meals"),
-            ("Fri", "Arm supersets: curls/press/dips 30m", "Cut processed food further"),
-            ("Sat", "50-min brisk flat walk with dog", "Flexible meal"),
-            ("Sun", "Stretch + foam roll upper body", "Meal-prep; weigh & measure"),
+        ("Week 5  (Apr 9 - 15)  ~  Push Harder", [
+            ("Thu", "35-min power walk with dog", "Try 16:8 intermittent fasting"),
+            ("Fri", "Upper body + seated core (30 min)", "Protein at every meal"),
+            ("Sat", "50-min brisk flat walk with dog", "Load up on leafy greens"),
+            ("Sun", "25-min easy dog walk (recovery)", "Prep grab-and-go meals"),
+            ("Mon", "Seated HIIT 20m + dead bugs & planks", "Tighten portions slightly"),
+            ("Tue", "Arm supersets: curls/press/dips 30m", "Season with herbs, cut sodium"),
+            ("Wed", "Stretch + foam roll upper body", "Meal-prep; weigh & measure arms"),
         ]),
-        ("Week 6  (Apr 11 - 17)  ~  Sculpt & Tighten", [
-            ("Mon", "40-min power walk with dog", "Focus on sleep: 8 hrs minimum"),
-            ("Tue", "Arms & shoulders heavy (bands/wts)", "Omega-3: salmon or walnuts"),
-            ("Wed", "Seated HIIT 25m + plank variations", "Season with herbs, cut sodium"),
-            ("Thu", "Rest / chair yoga", "Eat the rainbow -- colorful plates"),
-            ("Fri", "Full upper body + plank challenge", "Zero liquid calories"),
-            ("Sat", "50-min dog walk (fastest pace yet)", "Flexible meal"),
-            ("Sun", "Recovery walk + foam roll", "Meal-prep; measure waist & arms"),
+        ("Week 6  (Apr 16 - 22)  ~  Sculpt & Tighten", [
+            ("Thu", "40-min power walk with dog", "Focus on sleep: 8 hrs minimum"),
+            ("Fri", "Arms & shoulders heavy (bands/wts)", "Omega-3: salmon or walnuts"),
+            ("Sat", "50-min dog walk (fastest pace yet)", "Eat the rainbow -- colorful plates"),
+            ("Sun", "Rest / chair yoga", "Zero liquid calories"),
+            ("Mon", "Seated HIIT 25m + plank variations", "Pre-cook all lunches for week"),
+            ("Tue", "Full upper body + plank challenge", "Herbal teas to curb snacking"),
+            ("Wed", "Recovery walk + foam roll", "Meal-prep; measure waist & arms"),
         ]),
-        ("Week 7  (Apr 18 - 27)  ~  Final Sprint", [
-            ("Mon", "40-min power walk with dog", "Tighten portions slightly"),
-            ("Tue", "Upper body strength (35 min)", "Pre-cook all lunches for week"),
-            ("Wed", "Seated HIIT 25m + ab finisher", "Herbal teas to curb snacking"),
-            ("Thu", "Easy dog walk (active recovery)", "Visualise your results"),
-            ("Fri", "Arms & core blast (35 min)", "Celebrate non-scale victories!"),
-            ("Sat", "60-min long walk with dog", "Flex meal -- you earned it"),
-            ("Sun 27", "Gentle walk; reflect & plan ahead", "Transition to maintenance cals"),
+        ("Week 7  (Apr 23 - 30)  ~  FINAL SPRINT -- Finish Strong!", [
+            ("Thu", "40-min power walk with dog", "Tighten portions -- you're so close"),
+            ("Fri", "Upper body strength (35 min)", "Visualise your April 30 self"),
+            ("Sat", "60-min long walk with dog", "Celebrate non-scale victories!"),
+            ("Sun", "Rest / gentle stretch", "Clean eating -- no cheat meals this week"),
+            ("Mon", "Seated HIIT 25m + ab finisher", "Every meal counts now"),
+            ("Tue", "Arms & core blast (35 min)", "Flex meal -- you earned it"),
+            ("Wed 30", "Final walk; AFTER photos!!", "Transition to maintenance cals"),
         ]),
     ]
 
